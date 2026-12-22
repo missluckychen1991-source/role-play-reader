@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { TRAITS, GENRES, buildWorld, generateChapter } from "./story.js";
+import Library from "./Library.jsx";
 import "./App.css";
 
 const KEY = "role-play-reader:v1";
@@ -19,6 +20,7 @@ export default function App() {
   const [world, setWorld] = useState(saved?.world || null);
   const [chapters, setChapters] = useState(saved?.chapters || []);
   const [choice, setChoice] = useState(null);
+  const [tab, setTab] = useState("library");
 
   useEffect(() => {
     try {
@@ -60,15 +62,24 @@ export default function App() {
   return (
     <div className="app">
       <header>
-        <h1>Nhập vai: Chương của bạn</h1>
+        <h1>Chương của bạn</h1>
         <nav>
+          <button className={tab === "library" ? "on" : ""} onClick={() => setTab("library")}>Đọc truyện</button>
+          <button className={tab === "roleplay" ? "on" : ""} onClick={() => setTab("roleplay")}>Nhập vai</button>
+        </nav>
+      </header>
+
+      {tab === "library" && <Library />}
+
+      {tab === "roleplay" && (
+        <nav className="tabs">
           <button className={screen === "create" ? "on" : ""} onClick={() => setScreen("create")}>1. Tạo nhân vật</button>
           <button className={screen === "world" ? "on" : ""} disabled={!world} onClick={() => setScreen("world")}>2. Thế giới</button>
           <button className={screen === "read" ? "on" : ""} disabled={!chapters.length} onClick={() => setScreen("read")}>3. Đọc</button>
         </nav>
-      </header>
+      )}
 
-      {screen === "create" && (
+      {tab === "roleplay" && screen === "create" && (
         <section className="card">
           <label>Tên nhân vật
             <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ví dụ: Lâm Thư" />
@@ -99,7 +110,7 @@ export default function App() {
         </section>
       )}
 
-      {screen === "world" && world && (
+      {tab === "roleplay" && screen === "world" && world && (
         <section className="card">
           <h2>Thế giới của {form.name}</h2>
           <p><b>Bối cảnh:</b> {world.setting}</p>
@@ -113,7 +124,7 @@ export default function App() {
         </section>
       )}
 
-      {screen === "read" && chapters.length > 0 && (
+      {tab === "roleplay" && screen === "read" && chapters.length > 0 && (
         <section className="card">
           {chapters.map((c, i) => (
             <article key={i} className="chapter">
