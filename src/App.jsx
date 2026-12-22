@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { TRAITS, GENRES, buildWorld, generateChapter } from "./story.js";
+import { TRAITS, GENRES, buildWorld } from "./story.js";
+import { writeChapter } from "./ai.js";
+import { AI_URL } from "./config.js";
 import Library from "./Library.jsx";
 import "./App.css";
 
@@ -16,10 +18,13 @@ function load() {
 export default function App() {
   const saved = load();
   const [screen, setScreen] = useState(saved?.screen || "create");
-  const [form, setForm] = useState(saved?.form || { name: "", traits: [], genre: "Mưu kế", backstory: "", tone: "Hài hước", length: 2000 });
+  const [form, setForm] = useState(saved?.form || { name: "", traits: [], genre: "Mưu kế", backstory: "", tone: "Hài hước", length: 1200 });
   const [world, setWorld] = useState(saved?.world || null);
   const [chapters, setChapters] = useState(saved?.chapters || []);
   const [choice, setChoice] = useState(null);
+  const [adult, setAdult] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const [tab, setTab] = useState("library");
 
   useEffect(() => {
@@ -40,17 +45,29 @@ export default function App() {
     setScreen("world");
   };
 
-  const startReading = () => {
-    const ch = generateChapter({ character: form, world, index: 0, tone: form.tone, length: form.length });
-    setChapters([ch]);
-    setScreen("read");
+  const addChapter = async (previous, picked) => {
+    setBusy(true);
+    setError("");
+    try {
+      const ch = await writeChapter({ form, world, chapters: previous, choice: picked });
+      setChapters([...previous, ch]);
+      setChoice(null);
+      setScreen("read");
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
   };
 
-  const nextChapter = () => {
-    const ch = generateChapter({ character: form, world, index: chapters.length, tone: form.tone, length: form.length });
-    setChapters([...chapters, ch]);
-    setChoice(null);
-  };
+  const needsAge = Boolean(AI_URL) && !adult;
+  const ageCheck = AI_URL && (
+    <label className="check">
+      <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
+      Tôi đủ 18 tuổi. Chương được AI (Google Gemini) viết; Google có thể dùng và xem nội dung tôi nhập, nên tôi không nhập thông tin cá nhân.
+    </label>
+  );
+  const errorLine = error && <p className="error" role="alert">{error}</p>;
 
   const reset = () => {
     setChapters([]);
@@ -104,7 +121,7 @@ export default function App() {
             <textarea rows="3" value={form.backstory} onChange={(e) => setForm({ ...form, backstory: e.target.value })} />
           </label>
           <label>Độ dài chương: {form.length} chữ
-            <input type="range" min="800" max="4000" step="200" value={form.length} onChange={(e) => setForm({ ...form, length: Number(e.target.value) })} />
+            <input type="range" min="800" max="2000" step="200" value={form.length} onChange={(e) => setForm({ ...form, length: Number(e.target.value) })} />
           </label>
           <button className="primary" disabled={!form.name.trim()} onClick={createWorld}>Sinh thế giới cho nhân vật</button>
         </section>
@@ -120,7 +137,9 @@ export default function App() {
           <label>Chỉnh sửa bối cảnh
             <textarea rows="3" value={world.setting} onChange={(e) => setWorld({ ...world, setting: e.target.value })} />
           </label>
-          <button className="primary" onClick={startReading}>Bắt đầu chương 1</button>
+          {ageCheck}
+          {errorLine}
+          <button className="primary" disabled={busy || needsAge} onClick={() => addChapter([], null)}>{busy ? "Đang viết…" : "Bắt đầu chương 1"}</button>
         </section>
       )}
 
@@ -136,12 +155,16 @@ export default function App() {
                   {c.choices.map((ch) => (
                     <button key={ch} className={choice === ch ? "chip sel" : "chip"} onClick={() => setChoice(ch)}>{ch}</button>
                   ))}
-                  <button className="primary" disabled={!choice} onClick={nextChapter}>Sang chương {chapters.length + 1}</button>
+                  {ageCheck}
+                  {errorLine}
+                  <button className="primary" disabled={!choice || busy || needsAge} onClick={() => addChapter(chapters, choice)}>
+                    {busy ? "Đang viết…" : `Sang chương ${chapters.length + 1}`}
+                  </button>
                 </div>
               )}
             </article>
           ))}
-          <button className="ghost" onClick={reset}>Làm lại từ đầu</button>
+          <button className="ghost" disabled={busy} onClick={reset}>Làm lại từ đầu</button>
         </section>
       )}
     </div>

@@ -1,0 +1,14 @@
+{
+  "name": "role-play-reader-ai",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "vars": {
+    "GEMINI_MODEL": "gemini-3.8-flash",
+    "GEMINI_FALLBACK_MODEL": "gemini-3.5-flash-lite",
+    "ALLOWED_ORIGINS": "https://missluckychen1991-source.github.io,http://localhost:5173",
+    "DAILY_LIMIT_PER_IP": "20",
+    "DAILY_LIMIT_TOTAL": "200"
+  },
+  "durable_objects": { "bindings": [{ "name": "QUOTA", "class_name": "Quota" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Quota"] }]
+}

@@ -16,3 +16,10 @@ npm install
 npm run dev     # chạy local
 npm run build   # build production
 ```
+
+## AI (Gemini) qua Cloudflare Worker
+1. Cloudflare → Workers & Pages → Create application → GitHub → chọn repo này. Tên Worker: `role-play-reader-ai`. Root directory: `worker`.
+2. Worker → Settings → Variables and Secrets → thêm Secret `GEMINI_API_KEY`.
+3. Ghi địa chỉ workers.dev vào `src/config.js`.
+
+Giới hạn mặc định: 20 lượt mỗi IP và 200 lượt tổng mỗi ngày (sửa trong `worker/wrangler.jsonc`).

@@ -45,3 +45,5 @@ input, select, textarea { font: inherit; padding: 10px 12px; border-radius: 10px
 .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .chapter h3 { font-family: system-ui, sans-serif; font-size: 15px; color: var(--accent); }
 .ghost:disabled { opacity: .4; cursor: default; }
+.check { flex-direction: row; align-items: flex-start; font-weight: 400; font-size: 13px; line-height: 1.45; font-family: system-ui, sans-serif; }
+.error { color: #a12a1a; font-size: 14px; margin: 0; font-family: system-ui, sans-serif; }
