@@ -1,7 +1,8 @@
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
 
-// https://vite.dev/config/
+// base "./" để chạy được cả khi host ở đường dẫn con (GitHub Pages).
 export default defineConfig({
+  base: "./",
   plugins: [react()],
-})
+});
