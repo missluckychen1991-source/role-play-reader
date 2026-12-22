@@ -1,6 +1,7 @@
 # Quân Cờ Trong Bếp
 genre: Cổ đại
 tone: Hài hước
+hero: Tô Vãn | Cung nữ bị đày xuống ngự trù phòng | Lanh lợi, ham ghi chép, làm hỏng nhiều nhưng không bao giờ hỏng hai lần theo một kiểu.
 summary: Bị đày xuống ngự trù phòng, Tô Vãn phát hiện thực đơn mỗi ngày đang giấu một âm mưu.
 
 ## Chương 1: Bát canh quá mặn

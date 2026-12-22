@@ -1,6 +1,7 @@
 # Nữ Quan Thu Thuế
 genre: Cổ đại
 tone: Mưu kế
+hero: Thẩm Nghi | Nữ tri huyện mới nhậm chức ở Bạch Sa | Giỏi bàn tính, đang học cách tính cả lòng người.
 summary: Nhận chức ở huyện nghèo nhất nước, nàng phải thu đủ thuế mà không để dân đói.
 
 ## Chương 1: Huyện không có lấy một đồng

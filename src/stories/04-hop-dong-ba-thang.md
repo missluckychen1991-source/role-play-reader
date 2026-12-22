@@ -1,6 +1,7 @@
 # Hợp Đồng Ba Tháng
 genre: Hiện đại
 tone: Hài hước
+hero: Lâm An | Nhân viên tiếp thị vừa làm hỏng dự án đầu tay | Vụng nhưng lì, học được cách lắng nghe người mua hàng.
 summary: Cô nhân viên vừa làm hỏng dự án đầu tay được giao cứu chính nó, cùng người sếp khó tính nhất công ty.
 
 ## Chương 1: Gửi nhầm cho cả công ty

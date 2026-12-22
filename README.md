@@ -22,4 +22,4 @@ Một Worker tên `role-play-reader` phục vụ cả trang web lẫn API viết
 Cloudflare tự deploy mỗi lần push lên `main`. Khoá đặt ở Worker → Settings → Variables and Secrets,
 loại Secret, tên `GEMINI_API_KEY`.
 
-Giới hạn mặc định: 20 lượt mỗi IP và 200 lượt tổng mỗi ngày (sửa trong `wrangler.jsonc`).
+Giới hạn mặc định: 40 lượt mỗi IP và 200 lượt tổng mỗi ngày (sửa trong `wrangler.jsonc`).

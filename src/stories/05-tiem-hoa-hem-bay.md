@@ -1,6 +1,7 @@
 # Tiệm Hoa Hẻm Bảy
 genre: Hiện đại
 tone: Ngọt ngào
+hero: Diệp Chi | Chủ tiệm hoa trong hẻm, từng phá sản một lần | Thẳng thắn, không bán thứ mình không tin.
 summary: Mở tiệm hoa lần thứ hai sau khi phá sản, cô gặp vị khách tuần nào cũng mua một bó cúc trắng.
 
 ## Chương 1: Khách quen ngày thứ Năm

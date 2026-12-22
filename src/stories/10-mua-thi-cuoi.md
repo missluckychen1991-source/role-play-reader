@@ -1,6 +1,7 @@
 # Mùa Thi Cuối
 genre: Hiện đại
 tone: Hài hước
+hero: Vũ Hạ | Thí sinh ôn thi lại, làm ca sáng ở quán cà phê | Bướng, thật thà, từng trượt vì một dấu trừ.
 summary: Trượt đại học lần một, cô gái ôn thi lại ở quán cà phê và đụng đúng đối thủ cũ.
 
 ## Chương 1: Bàn số ba

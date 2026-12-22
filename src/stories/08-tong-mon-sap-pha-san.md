@@ -1,6 +1,7 @@
 # Tông Môn Sắp Phá Sản
 genre: Giả tưởng
 tone: Hài hước
+hero: Vân Thư | Kế toán xuyên thành chưởng môn Thanh Vân Phái | Thực tế, tin vào sổ sách hơn phép thuật.
 summary: Xuyên vào môn phái tu tiên nợ ngập đầu, cô kế toán quyết định cứu nó bằng sổ sách.
 
 ## Chương 1: Chưởng môn bất đắc dĩ

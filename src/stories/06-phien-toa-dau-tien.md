@@ -1,6 +1,7 @@
 # Phiên Toà Đầu Tiên
 genre: Hiện đại
 tone: Mưu kế
+hero: Quỳnh | Luật sư trẻ vừa thua vụ đầu tiên | Không chịu bỏ cuộc, đang học hỏi đúng câu cần hỏi.
 summary: Thua trắng vụ đầu tiên, nữ luật sư trẻ tìm ra lỗ hổng mà người thắng cũng không ngờ.
 
 ## Chương 1: Thua trong bốn mươi phút

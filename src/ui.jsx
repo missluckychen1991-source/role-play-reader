@@ -1,0 +1,45 @@
+export function Chips({ options, value, onChange, multi }) {
+  const on = (o) => (multi ? value.includes(o) : value === o);
+  const pick = (o) => onChange(multi ? (on(o) ? value.filter((x) => x !== o) : [...value, o]) : o);
+  return (
+    <div className="chips">
+      {options.map((o) => (
+        <button type="button" key={o} className={on(o) ? "chip sel" : "chip"} aria-pressed={on(o)} onClick={() => pick(o)}>{o}</button>
+      ))}
+    </div>
+  );
+}
+
+export function Field({ label, value, onChange, area, placeholder, max = 200 }) {
+  const Tag = area ? "textarea" : "input";
+  return (
+    <label>{label}
+      <Tag rows={area ? 3 : undefined} maxLength={max} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+    </label>
+  );
+}
+
+const tone = (s) => ({ "Cổ đại": "c1", "Hiện đại": "c2" })[s.setting] || "c3";
+
+export function Cover({ story, onClick, progress }) {
+  return (
+    <button className="book" onClick={onClick}>
+      <span className={`cover ${tone(story)}`}>{story.title}</span>
+      <span className="meta">{story.tags.slice(0, 2).join(" · ")}</span>
+      {progress > 0 && <span className="bar" role="progressbar" aria-valuenow={progress} aria-valuemin="0" aria-valuemax="100"><i style={{ width: progress + "%" }} /></span>}
+    </button>
+  );
+}
+
+// Lần đầu dùng AI: xác nhận tuổi và cách Google dùng dữ liệu.
+export function Consent({ store }) {
+  if (store.state.adult) return null;
+  return (
+    <label className="check">
+      <input type="checkbox" onChange={(e) => store.set({ adult: e.target.checked })} />
+      Tôi đủ 18 tuổi. Nội dung do Google Gemini viết; Google có thể dùng và xem những gì tôi nhập, nên tôi không nhập thông tin cá nhân.
+    </label>
+  );
+}
+
+export const ErrorLine = ({ error }) => error && <p className="error" role="alert">{error}</p>;
