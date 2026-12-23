@@ -12,6 +12,7 @@ function parse(path, raw) {
     title: lines[0].replace(/^# /, "").trim(),
     summary: field("summary"),
     setting: field("genre"),
+    art: field("art"), // tên tranh bìa trong src/assets/art (bỏ trống thì app tự chọn)
     tags: [field("genre"), field("tone")],
     style: "Giọng " + field("tone").toLowerCase(),
     characters: [{ name, origin, bio }],

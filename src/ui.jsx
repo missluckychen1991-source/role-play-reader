@@ -1,3 +1,5 @@
+import { coverArt } from "./art.js";
+
 export function Chips({ options, value, onChange, multi }) {
   const on = (o) => (multi ? value.includes(o) : value === o);
   const pick = (o) => onChange(multi ? (on(o) ? value.filter((x) => x !== o) : [...value, o]) : o);
@@ -19,12 +21,13 @@ export function Field({ label, value, onChange, area, placeholder, max = 200 }) 
   );
 }
 
-const tone = (s) => ({ "Cổ đại": "c1", "Hiện đại": "c2" })[s.setting] || "c3";
-
 export function Cover({ story, onClick, progress }) {
   return (
     <button className="book" onClick={onClick}>
-      <span className={`cover ${tone(story)}`}>{story.title}</span>
+      <span className="cover">
+        <img src={coverArt(story)} alt="" loading="lazy" />
+        <span>{story.title}</span>
+      </span>
       <span className="meta">{story.tags.slice(0, 2).join(" · ")}</span>
       {progress > 0 && <span className="bar" role="progressbar" aria-valuenow={progress} aria-valuemin="0" aria-valuemax="100"><i style={{ width: progress + "%" }} /></span>}
     </button>

@@ -1,5 +1,6 @@
 # Tông Môn Sắp Phá Sản
 genre: Giả tưởng
+art: tien-hiep
 tone: Hài hước
 hero: Vân Thư | Kế toán xuyên thành chưởng môn Thanh Vân Phái | Thực tế, tin vào sổ sách hơn phép thuật.
 summary: Xuyên vào môn phái tu tiên nợ ngập đầu, cô kế toán quyết định cứu nó bằng sổ sách.

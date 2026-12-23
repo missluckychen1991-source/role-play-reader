@@ -1,5 +1,6 @@
 # Người Giữ Đèn Hồn
 genre: Giả tưởng
+art: co-cung
 tone: U ám
 hero: A Lệnh | Học việc ở tháp đèn hồn | Vụng về, tốt bụng, lỡ biết một bí thuật đã thất truyền.
 summary: Ở thành phố nơi mỗi người có một ngọn đèn sinh mệnh, cô học việc lỡ tay làm tắt một ngọn.

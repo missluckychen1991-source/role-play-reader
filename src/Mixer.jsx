@@ -44,7 +44,7 @@ export default function Mixer({ store, read, play }) {
       const story = {
         id: newId(), source: "mine", title: data.title, summary: data.summary, characters: data.characters,
         setting: form.era, tags: [...(form.genres.length ? form.genres : [form.era]), form.era].slice(0, 2),
-        genres: form.genres, style, total: form.total, chapterLength: length, memo: data.summary, chapters: [data.chapter],
+        genres: form.genres, gender: form.gender, style, total: form.total, chapterLength: length, memo: data.summary, chapters: [data.chapter],
       };
       store.saveStory(story);
       setMade(story);

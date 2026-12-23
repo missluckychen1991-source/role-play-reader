@@ -1,5 +1,6 @@
 # Thư Từ Phòng Văn Hoa
 genre: Cổ đại
+art: co-cung
 tone: Ngọt ngào
 hero: Hạ Miên | Nữ sao chép sách ở điện Văn Hoa | Chậm rãi, hay cãi lại sách, giấu nỗi quan tâm sau câu chuyện món chè.
 summary: Một nữ sao chép và một người viết lời phê bên lề, quen nhau qua sách trước khi biết mặt.

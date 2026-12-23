@@ -73,7 +73,7 @@ export default function Rpg({ store, id, open }) {
       <h2>{story.title}</h2>
       <section className="card">
         <div className="who">
-          <Portrait name={who.name} />
+          <Portrait story={story} who={who} />
           <div>
             <h3>{who.name}</h3>
             <p className="meta">{who.origin}</p>

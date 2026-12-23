@@ -1,5 +1,6 @@
 # Bản Đồ Của Biển
 genre: Giả tưởng
+art: giang-ho
 tone: Mưu kế
 hero: Sóc Vy | Hoa tiêu từng dẫn thuyền vào đá ngầm | Đọc được con nước, mặc cả giỏi vì không còn gì để mất.
 summary: Nữ hoa tiêu bị hải tặc bắt, con bài duy nhất của cô là tấm bản đồ chỉ cô đọc được.
