@@ -5,10 +5,20 @@
 const PAID_ONLY = new Set("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH".split(" "));
 
 export class Quota {
-  constructor(ctx) {
+  constructor(ctx, env) {
     this.storage = ctx.storage;
+    this.env = env;
   }
   async fetch(request) {
+    // Đối tượng đặt ở Mỹ gọi Gemini thay: Worker ở Việt Nam thường chạy tại Hong Kong, nơi Google chặn API.
+    if (new URL(request.url).pathname === "/gemini") {
+      const { model, payload } = await request.json();
+      return fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST",
+        headers: { "x-goog-api-key": this.env.GEMINI_API_KEY.trim(), "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+    }
     const { ip, perIp, total } = await request.json();
     const day = new Date().toISOString().slice(0, 10);
     if ((await this.storage.get("day")) !== day) {
@@ -133,15 +143,23 @@ ${JSON.stringify(data)}`;
 };
 
 async function callGemini(env, model, route, user) {
-  return fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-    method: "POST",
-    headers: { "x-goog-api-key": env.GEMINI_API_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: `${route.system}\n${user.heat}` }] },
-      contents: [{ role: "user", parts: [{ text: user.text }] }],
-      generationConfig: { maxOutputTokens: 32768, ...(route.json && { responseMimeType: "application/json" }) },
-    }),
-  });
+  const relay = env.QUOTA.get(env.QUOTA.idFromName("gemini-us"), { locationHint: "wnam" });
+  const payload = {
+    systemInstruction: { parts: [{ text: `${route.system}\n${user.heat}` }] },
+    contents: [{ role: "user", parts: [{ text: user.text }] }],
+    generationConfig: { maxOutputTokens: 32768, ...(route.json && { responseMimeType: "application/json" }) },
+  };
+  return relay.fetch("https://relay/gemini", { method: "POST", body: JSON.stringify({ model, payload }) });
+}
+
+// Lấy lời giải thích của Google để biết lỗi do đâu (không chứa khoá).
+async function reason(res) {
+  const text = await res.text();
+  try {
+    return String(JSON.parse(text).error.message).slice(0, 200);
+  } catch {
+    return text.slice(0, 200);
+  }
 }
 
 export default {
@@ -183,8 +201,9 @@ export default {
     let res = await callGemini(env, env.GEMINI_MODEL, route, user);
     if (!res.ok) res = await callGemini(env, env.GEMINI_FALLBACK_MODEL, route, user);
     if (!res.ok) {
-      console.log("Gemini error", res.status, (await res.text()).slice(0, 500));
-      return fail(502, `AI đang lỗi hoặc hết hạn mức (mã ${res.status}).`);
+      const why = await reason(res);
+      console.log("Gemini error", res.status, why);
+      return fail(502, `AI đang lỗi hoặc hết hạn mức (mã ${res.status}). Google báo: ${why}`);
     }
     const json = await res.json();
     const text = (json.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("").replace(/\r/g, "");
