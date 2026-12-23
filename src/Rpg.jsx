@@ -51,7 +51,7 @@ export default function Rpg({ store, id, open }) {
     setError("");
     try {
       const data = await ai("rpg", {
-        title: story.title, style: story.style, genres: story.tags, character: who,
+        title: story.title, style: story.style, genres: story.genres || story.tags, character: who,
         story: story.summary, memo: save.summary, last: save.narrative.slice(-3000),
         stats: save.stats, turn: save.turn + 1, action,
       });

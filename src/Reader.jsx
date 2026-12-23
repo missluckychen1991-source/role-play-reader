@@ -39,7 +39,7 @@ export default function Reader({ store, at, read, back }) {
       const data = await ai("chapter", {
         mode,
         style: story.style,
-        genres: story.tags,
+        genres: story.genres || story.tags,
         length: story.chapterLength,
         title: story.title,
         memo: story.memo || story.summary,
