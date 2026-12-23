@@ -1,4 +1,4 @@
-import { Cover } from "./ui.jsx";
+import { Consent, Cover } from "./ui.jsx";
 
 export default function Discover({ store, read }) {
   const { state, stories, find } = store;
@@ -14,8 +14,16 @@ export default function Discover({ store, read }) {
       )}
       <h2>Khám phá</h2>
       <div className="shelf">
-        {stories.map((s) => <Cover key={s.id} story={s} onClick={() => read(s.id)} />)}
+        {stories.filter((s) => s.source !== "community").map((s) => <Cover key={s.id} story={s} onClick={() => read(s.id)} />)}
       </div>
+      <h2>Cộng đồng</h2>
+      {!store.community.stories.length && <p className="muted">Chưa có truyện nào được đăng.</p>}
+      {!!store.community.stories.length && !state.adult && <div className="card"><Consent store={store} /></div>}
+      {state.adult && (
+        <div className="shelf">
+          {store.community.stories.map((s) => <Cover key={s.id} story={s} onClick={() => read(s.id)} />)}
+        </div>
+      )}
     </>
   );
 }

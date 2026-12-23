@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ai } from "./api.js";
+import Publish from "./Publish.jsx";
 import { newId } from "./store.js";
 import { Consent, ErrorLine } from "./ui.jsx";
 
@@ -49,7 +50,7 @@ export default function Reader({ store, at, read, back }) {
         replaced: keep ? chapter.paragraphs.slice(keep.length).join("\n").slice(0, 3000) : "",
       });
       // Truyện có sẵn được sao thành bản của bạn trước khi AI viết thêm.
-      const copy = story.source === "mine" ? story : { ...story, id: newId(), source: "mine" };
+      const copy = story.source === "mine" ? story : { ...story, id: newId(), source: "mine", author: undefined, ref: undefined, at: undefined };
       const chapters = [...story.chapters];
       if (mode === "next") chapters.push({ title: `Chương ${index + 2}: ${data.title}`, paragraphs: data.paragraphs });
       else chapters[index] = { ...chapter, paragraphs: [...keep, ...data.paragraphs] };
@@ -72,6 +73,7 @@ export default function Reader({ store, at, read, back }) {
         <button className="ghost" onClick={() => set({ night: !state.night })}>Đổi nền</button>
       </div>
       <h2>{story.title}</h2>
+      {story.author && <p className="muted">Người đăng: {story.author}</p>}
       <h3>{chapter.title}</h3>
       {chapter.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
 
@@ -87,6 +89,7 @@ export default function Reader({ store, at, read, back }) {
           <button className="primary" disabled={!!busy || !state.adult} onClick={() => write("next")}>{busy === "next" ? "Đang viết, có thể mất một phút…" : "Chương tiếp theo"}</button>
         </div>
       )}
+      {story.source === "mine" && <Publish key={story.id} store={store} story={story} />}
     </article>
   );
 }

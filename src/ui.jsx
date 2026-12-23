@@ -12,11 +12,11 @@ export function Chips({ options, value, onChange, multi }) {
   );
 }
 
-export function Field({ label, value, onChange, area, placeholder, max = 200 }) {
+export function Field({ label, value, onChange, area, placeholder, type, max = 200 }) {
   const Tag = area ? "textarea" : "input";
   return (
     <label>{label}
-      <Tag rows={area ? 3 : undefined} maxLength={max} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+      <Tag type={type} rows={area ? 3 : undefined} maxLength={max} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
     </label>
   );
 }
@@ -40,7 +40,7 @@ export function Consent({ store }) {
   return (
     <label className="check">
       <input type="checkbox" onChange={(e) => store.set({ adult: e.target.checked })} />
-      Tôi đủ 18 tuổi. Nội dung do Google Gemini viết; Google có thể dùng và xem những gì tôi nhập, nên tôi không nhập thông tin cá nhân.
+      Tôi đủ 18 tuổi. Truyện AI do Google Gemini viết; Google có thể dùng và xem những gì tôi nhập, nên tôi không nhập thông tin cá nhân.
     </label>
   );
 }

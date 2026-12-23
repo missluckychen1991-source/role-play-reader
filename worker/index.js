@@ -4,6 +4,8 @@
 // Điều khoản Gemini: EEA, Anh, Thuỵ Sĩ chỉ được phục vụ bằng gói trả phí.
 const PAID_ONLY = new Set("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH".split(" "));
 
+export { Library } from "./library.js";
+
 export class Quota {
   constructor(ctx, env) {
     this.storage = ctx.storage;
@@ -173,10 +175,25 @@ export default {
     const fail = (status, error) => Response.json({ error }, { status, headers: cors });
 
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
-    const route = ROUTES[url.pathname.replace(/^\/api\//, "")];
-    if (!route) return fail(404, "Không có đường dẫn này.");
+    const path = url.pathname.replace(/^\/api\//, "");
+    const route = ROUTES[path];
+    const library = /^(account|sync|community)\/[a-z]+$/.test(path);
+    if (!route && !library) return fail(404, "Không có đường dẫn này.");
     if (!allowed) return fail(403, "Nguồn không được phép.");
     if (request.method !== "POST") return fail(405, "Chỉ nhận POST.");
+    if (library) {
+      let body;
+      try {
+        const raw = await request.text();
+        if (raw.length > 2_000_000) return fail(413, "Dữ liệu quá dài.");
+        body = JSON.parse(raw) || {};
+      } catch {
+        return fail(400, "Dữ liệu không hợp lệ.");
+      }
+      const db = env.LIBRARY.get(env.LIBRARY.idFromName("main"));
+      const res = await db.fetch("https://library/", { method: "POST", body: JSON.stringify({ path, body, ip: request.headers.get("CF-Connecting-IP") || "?" }) });
+      return new Response(res.body, { status: res.status, headers: { "Content-Type": "application/json", ...cors } });
+    }
     if (PAID_ONLY.has(request.cf?.country)) return fail(451, "Tính năng AI chưa hỗ trợ khu vực của bạn.");
     if (!env.GEMINI_API_KEY) return fail(500, "Server chưa có khoá GEMINI_API_KEY.");
 

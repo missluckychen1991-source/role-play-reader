@@ -22,7 +22,7 @@ export default function Rpg({ store, id, open }) {
 
   if (!story) {
     const list = stories
-      .filter((s) => (filter === "Tự xào nấu" ? s.source === "mine" : filter === "Hệ thống" && s.source === "system"))
+      .filter((s) => (filter === "Tự xào nấu" ? s.source === "mine" : filter === "Hệ thống" ? s.source === "system" : filter === "Cộng đồng" && state.adult && s.source === "community" && !s.id.startsWith("wait-")))
       .sort((a, b) => percent(state.rpg[b.id]) - percent(state.rpg[a.id]));
     return (
       <>
@@ -34,7 +34,8 @@ export default function Rpg({ store, id, open }) {
         <div className="chips">
           {FILTERS.map((f) => <button key={f} className={f === filter ? "chip sel" : "chip"} onClick={() => { setFilter(f); setMore(false); }}>{f}</button>)}
         </div>
-        {!list.length && <p className="muted">{filter === "Cộng đồng" ? "Chưa có. Phần này cần máy chủ lưu truyện chung, sẽ làm sau." : "Bạn chưa tạo truyện nào. Sang tab Xào nấu để tạo."}</p>}
+        {filter === "Cộng đồng" && !state.adult && <Consent store={store} />}
+        {!list.length && <p className="muted">{filter === "Cộng đồng" ? "Chưa có truyện cộng đồng." : "Bạn chưa tạo truyện nào. Sang tab Xào nấu để tạo."}</p>}
         <div className="shelf">
           {(more ? list : list.slice(0, 3)).map((s) => <Cover key={s.id} story={s} progress={percent(state.rpg[s.id])} onClick={() => { setHero(0); setError(""); open(s.id); }} />)}
         </div>
