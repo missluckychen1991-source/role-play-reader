@@ -28,7 +28,7 @@ export function publicStory(s) {
     setting: ["Cổ đại", "Hiện đại"].includes(s.setting) ? s.setting : "Giả tưởng",
     art: ARTS.includes(s.art) ? s.art : "", gender: clip(s.gender, 20),
     tags: words(s.tags, 2), genres: words(s.genres, 13), chapterLength: Number(s.chapterLength) || 1500,
-    characters: (Array.isArray(s.characters) ? s.characters : []).slice(0, 4).map((c) => ({ name: clip(c?.name, 60), origin: clip(c?.origin, 150), bio: clip(c?.bio, 500) })),
+    characters: (Array.isArray(s.characters) ? s.characters : []).slice(0, 12).map((c) => ({ name: clip(c?.name, 60), role: clip(c?.role, 80), origin: clip(c?.origin, 150), bio: clip(c?.bio, 500) })),
     chapters,
   };
 }

@@ -38,7 +38,7 @@ export class Quota {
 const clip = (v, n) => String(v ?? "").slice(0, n);
 const list = (v, n, len = 40) => (Array.isArray(v) ? v : []).slice(0, n).map((x) => clip(x, len));
 const num = (v, min, max, d) => Math.min(max, Math.max(min, Number(v) || d));
-const cast = (v) => (Array.isArray(v) ? v : []).slice(0, 4).map((c) => ({ name: clip(c?.name, 60), origin: clip(c?.origin, 150), bio: clip(c?.bio, 500) }));
+const cast = (v) => (Array.isArray(v) ? v : []).slice(0, 12).map((c) => ({ name: clip(c?.name, 60), role: clip(c?.role, 80), origin: clip(c?.origin, 150), bio: clip(c?.bio, 500), goal: clip(c?.goal, 300) }));
 const clean = (s) => s.replace(/^#+\s*|\*\*/g, "").trim();
 const paragraphs = (s) => s.split(/\n+/).map(clean).filter(Boolean);
 
@@ -62,7 +62,40 @@ const GAME = `Bạn là người dẫn truyện của một trò chơi nhập va
 ${RULES}
 Trả về đúng một đối tượng JSON: {"narrative": diễn biến mới 150 đến 350 chữ, "summary": tóm tắt mạch truyện đến giờ tối đa 100 chữ, "delta": {"muuTri": số, "miLuc": số, "tamCo": số, "thienCam": số}, mỗi số từ -10 đến 10, "choices": [đúng 3 lựa chọn hành động ngắn]}.`;
 
+const PLANNER = `Bạn là biên kịch chuyên lập dàn ý truyện dài. Dàn ý phải logic từ đầu đến cuối: mỗi chương là hệ quả của chương trước, chi tiết cài sớm được dùng lại, mỗi nhân vật có mục tiêu riêng và thay đổi dần, cao trào và kết cục đặt đúng chỗ.
+${RULES}
+Trả về đúng một đối tượng JSON: {"title": tên truyện, "summary": cốt truyện trong một đoạn, "world": bối cảnh và quy tắc không được phá vỡ, tối đa 100 chữ, "ending": kết cục, "characters": [{"name", "role", "origin": thân phận và tuổi, "bio": tính cách và ngoại hình, "goal": mục tiêu và bí mật}], "chapters": [{"title": tên chương, "beat": diễn biến chính, tối đa 35 chữ}]}.`;
+
 export const ROUTES = {
+  outline: {
+    system: PLANNER,
+    json: true,
+    prompt(b) {
+      const count = Math.round(num(b.count, 1, 100, 20));
+      const data = {
+        vanPhong: clip(b.style, 200), theLoai: list(b.genres, 13), boiCanh: clip(b.era, 40), cotTruyen: clip(b.plot, 1500),
+        nhanVatChinh: { gioiTinh: clip(b.gender, 20), moTa: clip(b.hero, 500) }, tietTau: clip(b.pacing, 60),
+        soChu1Chuong: num(b.length, 800, 5000, 1500),
+        nhanVatNguoiTaoDaGhi: cast(b.characters), theGioi: clip(b.world, 1500), ketCuc: clip(b.ending, 600),
+        chuongNguoiTaoDaGhi: (Array.isArray(b.beats) ? b.beats : []).slice(0, 100).map((c) => ({ chuong: num(c?.n, 1, 100, 1), dienBien: clip(c?.beat, 300) })),
+      };
+      return `Lập dàn ý cho một truyện mới gồm đúng ${count} chương, chưa viết nội dung chương. Mảng "chapters" phải có đúng ${count} phần tử. Từ 3 đến 8 nhân vật.
+Những gì người tạo đã ghi phải giữ nguyên, phần còn lại sắp xếp cho khớp với chúng.
+DỮ LIỆU:
+${JSON.stringify(data)}`;
+    },
+    parse(text) {
+      try {
+        const j = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
+        const characters = cast(j.characters).filter((c) => c.name);
+        const chapters = (Array.isArray(j.chapters) ? j.chapters : []).slice(0, 100).map((c) => ({ title: clip(c?.title, 120), beat: clip(c?.beat, 300) }));
+        if (!j.title || !characters.length || !chapters.length) return null;
+        return { title: clip(j.title, 120), summary: clip(j.summary, 1500), world: clip(j.world, 1500), ending: clip(j.ending, 600), characters, chapters };
+      } catch {
+        return null;
+      }
+    },
+  },
   story: {
     system: NOVEL,
     prompt(b) {
@@ -97,15 +130,22 @@ ${JSON.stringify(data)}`;
     system: NOVEL,
     prompt(b) {
       const rewrite = b.mode === "rewrite";
+      const number = num(b.number, 1, 500, 2);
+      const p = b.plan;
       const data = {
+        danY: p ? {
+          tietTau: clip(p.pacing, 60), theGioi: clip(p.world, 1500), ketCuc: clip(p.ending, 600), tongSoChuong: num(p.total, 1, 100, 1),
+          cacChuongTruoc: list(p.before, 3, 300), chuongNay: { ten: clip(p.now?.title, 120), dienBien: clip(p.now?.beat, 300) }, chuongSau: clip(p.after, 300),
+        } : undefined,
         tenTruyen: clip(b.title, 120), vanPhong: clip(b.style, 200), theLoai: list(b.genres, 6),
         tomTat: clip(b.memo, 1500), nhanVat: cast(b.characters), phanTruoc: clip(b.previous, 7000),
         doanCuCanThay: rewrite ? clip(b.replaced, 3000) : undefined,
       };
       const task = rewrite
         ? "Viết lại đoạn kết của chương theo một hướng khác hẳn đoạn cũ, nối liền sau phần trước. Khoảng 300 đến 600 chữ."
-        : `Viết chương ${num(b.number, 1, 500, 2)}, khoảng ${num(b.length, 800, 5000, 1500)} chữ, nối tiếp phần trước.`;
-      return `${task}
+        : `Viết chương ${number}, khoảng ${num(b.length, 800, 5000, 1500)} chữ, ${number === 1 ? "mở đầu truyện" : "nối tiếp phần trước"}.`;
+      const follow = p ? "\nBám sát dàn ý (danY): viết đúng diễn biến của chuongNay, giữ đúng nhân vật và quy tắc, chuẩn bị cho chuongSau nhưng không kể trước. Kết cục chỉ xảy ra ở chương cuối." : "";
+      return `${task}${follow}
 Định dạng: dòng đầu là tên chương (không ghi số), rồi các đoạn văn, rồi một dòng "===", rồi tóm tắt toàn truyện đến giờ tối đa 150 chữ.
 DỮ LIỆU:
 ${JSON.stringify(data)}`;
@@ -200,7 +240,7 @@ export default {
     let body;
     try {
       const raw = await request.text();
-      if (raw.length > 60000) return fail(413, "Dữ liệu quá dài.");
+      if (raw.length > 120000) return fail(413, "Dữ liệu quá dài.");
       body = JSON.parse(raw);
     } catch {
       return fail(400, "Dữ liệu không hợp lệ.");
